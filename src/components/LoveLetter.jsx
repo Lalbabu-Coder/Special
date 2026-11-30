@@ -5,10 +5,12 @@ import { VALENTINE_CONFIG } from '../config/valentineConfig';
 
 export default function LoveLetter({ isOpened, onOpenEnvelope, onContinue }) {
   const {
+    eyebrow,
     title,
     envelopePrompt,
     salutation,
     paragraphs,
+    highlightLine,
     closing,
     signature,
     continueLabel,
@@ -27,8 +29,8 @@ export default function LoveLetter({ isOpened, onOpenEnvelope, onContinue }) {
     if (typedCount >= fullBodyText.length) return;
 
     const timer = setTimeout(() => {
-      setTypedCount((prev) => Math.min(prev + 2, fullBodyText.length));
-    }, 26);
+      setTypedCount((prev) => Math.min(prev + 3, fullBodyText.length));
+    }, 18);
 
     return () => clearTimeout(timer);
   }, [isOpened, typedCount, fullBodyText.length]);
@@ -43,17 +45,17 @@ export default function LoveLetter({ isOpened, onOpenEnvelope, onContinue }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -24, filter: 'blur(6px)' }}
       transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-      className="relative z-10 flex min-h-[100dvh] w-full flex-col items-center justify-center px-5 py-16"
+      className="relative z-10 flex min-h-[100dvh] w-full flex-col items-center justify-center px-4 pt-20 pb-14 sm:px-6"
     >
       {/* Section Header */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="mb-8 text-center"
+        className="mb-6 text-center"
       >
-        <p className="mb-1.5 text-xs font-medium tracking-[0.22em] text-[#9b1d42]/75 uppercase">
-          Written for you
+        <p className="mb-1.5 text-xs font-semibold tracking-[0.22em] text-[#9b1d42]/80 uppercase">
+          {eyebrow || 'Written for You ❤️'}
         </p>
         <h2 className="font-script text-4xl text-[#9b1d42] sm:text-5xl">
           {title}
@@ -150,9 +152,9 @@ export default function LoveLetter({ isOpened, onOpenEnvelope, onContinue }) {
             initial={{ opacity: 0, y: 48, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-lg"
+            className="w-full max-w-xl"
           >
-            <div className="letter-paper relative rounded-[1.85rem] px-6 py-8 sm:px-10 sm:py-10">
+            <div className="letter-paper relative rounded-[1.85rem] px-5 py-7 sm:px-10 sm:py-10">
               {/* Decorative top-right floral emblem */}
               <div className="mb-5 flex items-center justify-between border-b border-[#e05777]/15 pb-4">
                 <span className="font-serif-editorial text-xl font-semibold italic text-[#9b1d42]">
@@ -164,7 +166,7 @@ export default function LoveLetter({ isOpened, onOpenEnvelope, onContinue }) {
               </div>
 
               {/* Typed romantic body */}
-              <div className="font-serif-editorial min-h-[13.5rem] whitespace-pre-line text-lg leading-[1.75] text-[#4a1423] sm:text-[1.22rem]">
+              <div className="font-serif-editorial min-h-[13.5rem] whitespace-pre-line text-[1.05rem] leading-[1.72] text-[#4a1423] sm:text-[1.18rem]">
                 {visibleText}
                 {!isTypingComplete && (
                   <span
@@ -194,8 +196,13 @@ export default function LoveLetter({ isOpened, onOpenEnvelope, onContinue }) {
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.65 }}
-                    className="mt-7 border-t border-[#e05777]/15 pt-5"
+                    className="mt-6 border-t border-[#e05777]/15 pt-5"
                   >
+                    {highlightLine && (
+                      <p className="font-serif-editorial mb-5 text-lg font-bold text-[#9b1d42] sm:text-xl">
+                        {highlightLine}
+                      </p>
+                    )}
                     <p className="font-serif-editorial text-base italic text-[#6d283b]">
                       {closing}
                     </p>
