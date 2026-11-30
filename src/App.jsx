@@ -37,11 +37,15 @@ export default function App() {
     }
   }, []);
 
-  // First user click opens the surprise and gently initiates YouTube music
+  // Opening the surprise transitions cleanly without auto-starting music yet
   const handleOpenSurprise = useCallback(() => {
-    musicRef.current?.startAfterInteraction();
     goToStage('reveal');
   }, [goToStage]);
+
+  // Start the YouTube song right when she says Yes on "Kya tum meri banogi?"
+  const handleStartMusicOnYes = useCallback(() => {
+    musicRef.current?.startAfterInteraction();
+  }, []);
 
   const handleCollectStar = useCallback((starId) => {
     setCollectedStars((prev) =>
@@ -146,7 +150,10 @@ export default function App() {
             )}
 
             {currentStage === 'question' && (
-              <ValentineQuestion onAnswered={() => goToStage('developer')} />
+              <ValentineQuestion
+                onAnswered={() => goToStage('developer')}
+                onStartMusic={handleStartMusicOnYes}
+              />
             )}
 
             {currentStage === 'developer' && (

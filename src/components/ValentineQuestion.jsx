@@ -5,19 +5,57 @@ import BloomingFlower from './BloomingFlower';
 import CelebrationBurst from './CelebrationBurst';
 import { VALENTINE_CONFIG } from '../config/valentineConfig';
 
-export default function ValentineQuestion({ onAnswered }) {
-  const { eyebrow, question, yesPrimary, yesSecondary, celebrationMessages } =
-    VALENTINE_CONFIG.valentineQuestion;
+const DODGE_POSITIONS = [
+  { x: 66, y: -32 },
+  { x: -66, y: 24 },
+  { x: 54, y: 38 },
+  { x: -56, y: -36 },
+  { x: 70, y: 10 },
+  { x: -70, y: -10 },
+];
+
+export default function ValentineQuestion({ onAnswered, onStartMusic }) {
+  const {
+    eyebrow,
+    question,
+    subQuestion,
+    yesPrimary,
+    yesSecondary,
+    noLabel,
+    sadReactions,
+    celebrationMessages,
+  } = VALENTINE_CONFIG.valentineQuestion;
 
   const [selectedChoice, setSelectedChoice] = useState(null);
+  const [noAttempts, setNoAttempts] = useState(0);
+  const [dodgeOffset, setDodgeOffset] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     if (!selectedChoice) return;
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       onAnswered();
-    }, 2400);
+    }, 2300);
     return () => clearTimeout(timer);
   }, [selectedChoice, onAnswered]);
+
+  const handleYesClick = (choice) => {
+    if (selectedChoice) return;
+    // Start YouTube background music on the Yes interaction
+    onStartMusic?.();
+    setSelectedChoice(choice);
+  };
+
+  const handleDodgeNo = (e) => {
+    if (e) e.preventDefault();
+    const nextIdx = (noAttempts + Math.floor(Math.random() * 3) + 1) % DODGE_POSITIONS.length;
+    setDodgeOffset(DODGE_POSITIONS[nextIdx]);
+    setNoAttempts((prev) => prev + 1);
+  };
+
+  const activeSadReaction =
+    noAttempts > 0
+      ? sadReactions[(noAttempts - 1) % sadReactions.length]
+      : null;
 
   return (
     <motion.section
@@ -45,48 +83,103 @@ export default function ValentineQuestion({ onAnswered }) {
         <motion.div
           animate={{ scale: [1, 1.12, 1] }}
           transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-          className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#ffe0e7] to-[#f7a3b8] shadow-[0_8px_24px_rgba(224,87,119,0.28)]"
+          className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#ffe0ec] to-[#f9a8d4] shadow-[0_8px_24px_rgba(236,72,153,0.28)]"
         >
-          <Heart className="h-6 w-6 fill-[#d6456b] text-[#c4365a]" />
+          <Heart className="h-6 w-6 fill-[#ec4899] text-[#be185d]" />
         </motion.div>
 
-        <p className="mb-2 text-xs font-medium tracking-[0.22em] text-[#9b1d42]/75 uppercase">
+        <p className="mb-2 text-xs font-semibold tracking-[0.2em] text-[#9d174d]/80 uppercase">
           {eyebrow}
         </p>
 
-        <h2 className="font-script mb-8 text-5xl leading-tight text-[#9b1d42] sm:text-6xl">
+        <h2 className="font-script mb-1.5 text-5xl leading-tight text-[#9d174d] sm:text-6xl">
           {question}
         </h2>
+
+        <p className="font-serif-editorial mb-7 text-lg text-[#6d283b] italic sm:text-xl">
+          {subQuestion}
+        </p>
 
         <AnimatePresence mode="wait">
           {!selectedChoice ? (
             <motion.div
-              key="buttons"
+              key="buttons-area"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94 }}
               transition={{ duration: 0.45 }}
-              className="flex flex-col gap-3.5 sm:flex-row sm:justify-center"
+              className="space-y-4"
             >
-              <motion.button
-                type="button"
-                onClick={() => setSelectedChoice('primary')}
-                whileHover={{ scale: 1.04, y: -2 }}
-                whileTap={{ scale: 0.96 }}
-                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ec4899] to-[#db2777] px-6 py-4 text-base font-medium text-white shadow-[0_12px_28px_-6px_rgba(219,39,119,0.5)] transition-shadow hover:shadow-[0_16px_34px_-6px_rgba(219,39,119,0.65)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#f472b6]/50"
-              >
-                <span>{yesPrimary}</span>
-              </motion.button>
+              {/* Cute Sad Emoji Banner when she tries to tap/hover No */}
+              <div className="min-h-[2.75rem]">
+                <AnimatePresence mode="wait">
+                  {activeSadReaction && (
+                    <motion.div
+                      key={`sad-${noAttempts}`}
+                      initial={{ opacity: 0, y: 6, scale: 0.9 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.25 }}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#ec4899]/30 bg-white/80 px-4 py-1.5 text-sm font-medium text-[#9d174d] shadow-xs"
+                    >
+                      <motion.span
+                        animate={{ rotate: [0, -12, 12, 0] }}
+                        transition={{ duration: 0.45 }}
+                        className="text-lg"
+                      >
+                        {activeSadReaction.emoji}
+                      </motion.span>
+                      <span>{activeSadReaction.text}</span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
-              <motion.button
-                type="button"
-                onClick={() => setSelectedChoice('secondary')}
-                whileHover={{ scale: 1.04, y: -2 }}
-                whileTap={{ scale: 0.96 }}
-                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#e05777]/35 bg-white/85 px-6 py-4 text-base font-medium text-[#9b1d42] shadow-[0_10px_24px_-8px_rgba(196,54,90,0.22)] transition-all hover:bg-white focus:outline-none focus-visible:ring-4 focus-visible:ring-[#f2849e]/50"
-              >
-                <span>{yesSecondary}</span>
-              </motion.button>
+              {/* Positive Yes Buttons */}
+              <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+                <motion.button
+                  type="button"
+                  onClick={() => handleYesClick('primary')}
+                  whileHover={{ scale: 1.04, y: -2 }}
+                  whileTap={{ scale: 0.96 }}
+                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ec4899] to-[#db2777] px-6 py-4 text-base font-medium text-white shadow-[0_12px_28px_-6px_rgba(219,39,119,0.5)] transition-shadow hover:shadow-[0_16px_34px_-6px_rgba(219,39,119,0.65)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#f472b6]/50"
+                >
+                  <span>{yesPrimary}</span>
+                </motion.button>
+
+                <motion.button
+                  type="button"
+                  onClick={() => handleYesClick('secondary')}
+                  whileHover={{ scale: 1.04, y: -2 }}
+                  whileTap={{ scale: 0.96 }}
+                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#ec4899]/35 bg-white/85 px-6 py-4 text-base font-medium text-[#9d174d] shadow-[0_10px_24px_-8px_rgba(219,39,119,0.22)] transition-all hover:bg-white focus:outline-none focus-visible:ring-4 focus-visible:ring-[#f472b6]/50"
+                >
+                  <span>{yesSecondary}</span>
+                </motion.button>
+              </div>
+
+              {/* Playful Dodging "No" Button (never actually submits No!) */}
+              <div className="relative flex min-h-[4.25rem] items-center justify-center pt-2">
+                <motion.button
+                  type="button"
+                  onMouseEnter={handleDodgeNo}
+                  onTouchStart={handleDodgeNo}
+                  onClick={handleDodgeNo}
+                  animate={{
+                    x: dodgeOffset.x,
+                    y: dodgeOffset.y,
+                  }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 420,
+                    damping: 22,
+                  }}
+                  aria-label="No button (playfully dodges)"
+                  className="cursor-pointer rounded-full border border-[#ec4899]/25 bg-white/65 px-5 py-2 text-sm font-medium text-[#7b1e3b]/80 shadow-xs transition-colors hover:bg-white/90 focus:outline-none"
+                >
+                  {noLabel}
+                </motion.button>
+              </div>
             </motion.div>
           ) : (
             <motion.div
@@ -94,12 +187,12 @@ export default function ValentineQuestion({ onAnswered }) {
               initial={{ opacity: 0, scale: 0.9, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.55, ease: 'backOut' }}
-              className="rounded-2xl border border-[#f2849e]/35 bg-white/75 px-5 py-6 shadow-inner"
+              className="rounded-2xl border border-[#f472b6]/35 bg-white/80 px-5 py-6 shadow-inner"
             >
               <div className="mb-2 flex justify-center text-[#d4af37]">
                 <Sparkles className="h-6 w-6 animate-pulse" />
               </div>
-              <p className="font-serif-editorial text-xl font-medium text-[#8f1d3a] sm:text-2xl">
+              <p className="font-serif-editorial text-xl font-medium text-[#9d174d] sm:text-2xl">
                 {celebrationMessages[selectedChoice]}
               </p>
             </motion.div>
