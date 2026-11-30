@@ -26,7 +26,7 @@ export default function ValentineQuestion({ onAnswered }) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, y: -24, filter: 'blur(6px)' }}
       transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-      className="relative z-10 flex min-h-[100dvh] w-full flex-col items-center justify-center px-5 py-16 text-center"
+      className="relative z-10 flex min-h-[100dvh] w-full flex-col items-center justify-center px-5 pt-20 pb-14 text-center"
     >
       <CelebrationBurst active={Boolean(selectedChoice)} />
 

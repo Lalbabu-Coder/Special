@@ -64,7 +64,7 @@ export default function SparklesBackground({ variant = 'blush' }) {
           y: [0, -12, 16, 0],
         }}
         transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute -bottom-24 left-1/4 h-72 w-72 rounded-full bg-[#fb7185]/26 blur-3xl sm:h-96 sm:w-96"
+        className="absolute -bottom-24 left-1/4 h-72 w-72 rounded-full bg-[#c084fc]/24 blur-3xl sm:h-96 sm:w-96"
       />
 
       {/* Twinkling stardust */}

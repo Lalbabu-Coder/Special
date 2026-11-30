@@ -28,8 +28,8 @@
 
   body {
     font-family: var(--font-sans);
-    color: #fff5fa;
-    background: linear-gradient(180deg, #100c29 0%, #3a1954 55%, #b84276 100%);
+    color: #4a1026;
+    background: linear-gradient(160deg, #ffeef4 0%, #ffdbe8 48%, #f8d8ee 100%);
     min-height: 100dvh;
     overflow-x: hidden;
   }
@@ -43,50 +43,50 @@
   font-family: var(--font-serif);
 }
 
-/* Frosted twilight-pink glass card for crisp text readability over dreamy night sky */
-.glass-night {
-  background: linear-gradient(
-    145deg,
-    rgba(30, 17, 62, 0.62) 0%,
-    rgba(88, 28, 86, 0.52) 100%
-  );
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 194, 224, 0.28);
-  box-shadow:
-    0 24px 60px -16px rgba(10, 6, 28, 0.65),
-    0 0 36px -8px rgba(244, 114, 182, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
-}
-
-.text-glow-pink {
-  text-shadow:
-    0 0 18px rgba(244, 114, 182, 0.55),
-    0 0 36px rgba(236, 72, 153, 0.35);
-}
-
-/* Luxury rosy-pink glassmorphism card */
+/* Luxury rosy-pink glassmorphism card for daylight/blush stages */
 .glass-romantic {
   background: linear-gradient(
     145deg,
-    rgba(255, 242, 247, 0.82) 0%,
-    rgba(255, 218, 232, 0.68) 100%
+    rgba(255, 245, 249, 0.84) 0%,
+    rgba(255, 220, 234, 0.7) 100%
   );
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   box-shadow:
     0 20px 50px -15px rgba(219, 39, 119, 0.22),
     0 4px 16px -2px rgba(190, 24, 93, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
+/* Frosted twilight-pink glass card for Developer's Love & Finale scenes */
+.glass-night {
+  background: linear-gradient(
+    145deg,
+    rgba(30, 17, 62, 0.64) 0%,
+    rgba(92, 27, 88, 0.54) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 194, 224, 0.3);
+  box-shadow:
+    0 24px 60px -16px rgba(10, 6, 28, 0.65),
+    0 0 36px -8px rgba(244, 114, 182, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.text-glow-pink {
+  text-shadow:
+    0 0 18px rgba(244, 114, 182, 0.58),
+    0 0 38px rgba(236, 72, 153, 0.38);
+}
+
 /* Soft blush-pink parchment card for the love letter */
 .letter-paper {
   background:
     radial-gradient(circle at 12% 15%, rgba(255, 182, 209, 0.36), transparent 48%),
-    radial-gradient(circle at 88% 85%, rgba(249, 168, 212, 0.24), transparent 48%),
-    linear-gradient(180deg, #fff8fb 0%, #ffedf4 100%);
+    radial-gradient(circle at 88% 85%, rgba(216, 180, 254, 0.22), transparent 48%),
+    linear-gradient(180deg, #fff9fc 0%, #ffedf4 100%);
   border: 1px solid rgba(232, 74, 127, 0.26);
   box-shadow:
     0 24px 60px -16px rgba(190, 24, 93, 0.22),

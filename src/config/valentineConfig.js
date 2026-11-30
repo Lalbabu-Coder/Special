@@ -1,14 +1,19 @@
 /**
- * Easily customize the romantic copy, letter text, and special number here.
+ * Centralized customizable configuration for the entire 7-stage romantic experience.
+ * Personalize names, love letter text, music video ID, or the special number "12" here.
  */
 export const VALENTINE_CONFIG = {
   siteTitle: 'A Little Something for You',
-
-  // Subtle meaningful number displayed tastefully on the final screen (and wax seal)
   specialNumber: '12',
 
+  // YouTube background song: https://youtu.be/GLe1J4ZsVZA?si=DZBfyoQVU8m5YrIx
+  music: {
+    youtubeVideoId: 'GLe1J4ZsVZA',
+    youtubeUrl: 'https://youtu.be/GLe1J4ZsVZA?si=DZBfyoQVU8m5YrIx',
+  },
+
   intro: {
-    eyebrow: 'For someone unforgettable',
+    eyebrow: 'For someone special',
     headline: 'Hey, I made something special for you...',
     buttonLabel: 'Open Your Surprise ✨',
   },
@@ -16,22 +21,22 @@ export const VALENTINE_CONFIG = {
   reveal: {
     heading: 'A Little Something for You ❤️',
     subtitle:
-      'Because some feelings are too warm for ordinary words, I tucked a piece of my heart into this quiet little corner just for you.',
+      'Between all your study notes, busy days, and quiet late nights, I built a small corner of the internet just to make you smile.',
     ctaLabel: 'Open Your Love Note',
   },
 
   loveNote: {
     title: 'The Love Note 💌',
     envelopePrompt: 'Tap the wax seal to open',
-    salutation: 'My dearest,',
-    // Customize these paragraphs freely for your recipient
+    salutation: 'Hey smarty,',
+    // Easily customizable placeholder letter written for someone who is studying
     paragraphs: [
-      'From the moment you walked into my life, even the smallest days began to glow a little softer and feel a whole lot brighter.',
-      'I love the way you laugh without holding back, the quiet comfort of just being near you, and how somehow you make every ordinary moment feel like my favorite memory.',
-      'Thank you for being gentle, radiant, and endlessly wonderful—for being the person my heart reaches for first in every season.',
+      'I know how hard you have been studying lately—pages open, coffee nearby, chasing your dreams one chapter at a time. Watching how dedicated you are makes me admire you even more every single day.',
+      'While you are busy learning everything in your books, I wanted to remind you of one thing you never have to revise: how much you mean to me.',
+      'Even on your most tiring days, please remember you always have someone quietly cheering for you, proud of you, and hopelessly fond of your smile.',
     ],
-    closing: 'Forever yours,',
-    signature: 'Me ❤️',
+    closing: 'Always in your corner,',
+    signature: 'Your favorite developer ❤️',
     continueLabel: 'Explore Our Little Universe ✨',
   },
 
@@ -40,27 +45,83 @@ export const VALENTINE_CONFIG = {
     instructions:
       'Somewhere in this little universe, 3 stars are hiding. Can you find them?',
     foundMessages: [
-      'First star found — a wish I made for us ✨',
-      'Second star found — every smile you bring me 💫',
-      'All stars aligned — unlocking your question ❤️',
+      'First star found — a quiet wish for your dreams ✨',
+      'Second star found — for every late-night smile 💫',
+      'All stars aligned — unlocking your next surprise ❤️',
     ],
   },
 
   valentineQuestion: {
-    eyebrow: 'One last question from my heart',
+    eyebrow: 'Before the real confession...',
     question: 'Will you be my Valentine? ❤️',
     yesPrimary: 'Yes, absolutely! ❤️',
     yesSecondary: 'Of course! 💖',
     celebrationMessages: {
-      primary: 'You just made my whole universe bloom with joy ❤️',
-      secondary: 'My heart knew it—there is nobody else I would rather ask 💖',
+      primary: 'Best answer ever! Hold on, I wrote a little story just for you... ❤️',
+      secondary: 'You just made my whole heart light up! Come see what comes next... 💖',
+    },
+  },
+
+  developerLove: {
+    sceneTitle: "A Developer's Love ❤️",
+    messages: [
+      {
+        id: 1,
+        text: "I promise, for my entire life, I'll store only beautiful memories in your heart's disk...",
+        highlight: "heart's disk",
+        tag: 'memory.save()',
+        durationMs: 4300,
+      },
+      {
+        id: 2,
+        text: "512 GB of love, and I promise I'll never let it hang. ❤️",
+        highlight: '512 GB of love',
+        tag: 'uptime: 100%',
+        durationMs: 3900,
+      },
+      {
+        id: 3,
+        text: 'Duniya toh tumse pyaar bahut karegi...',
+        highlight: 'pyaar bahut karegi',
+        tag: 'forever.true',
+        durationMs: 3500,
+      },
+      {
+        id: 4,
+        text: 'But I want to love you with a Bluetooth connection — always connected, even without wires. 🫶',
+        highlight: 'Bluetooth connection',
+        tag: 'paired: always',
+        durationMs: 4600,
+      },
+      {
+        id: 5,
+        text: 'And whenever any problem enters your life...',
+        highlight: 'problem enters your life',
+        tag: 'shield.watch()',
+        durationMs: 3600,
+      },
+      {
+        id: 6,
+        text: "It'll have to pass through my Antivirus first. 🛡️❤️",
+        highlight: 'Antivirus',
+        tag: 'protected: you',
+        durationMs: 4000,
+      },
+    ],
+    finalQuestion: {
+      text: 'So, will you make me your password for the rest of your life? 🔐❤️',
+      highlight: 'your password',
+      tag: 'auth.forever',
+      yesPrimary: 'Yes ❤️',
+      yesSecondary: 'Yes, of course! 🥰',
     },
   },
 
   finalScreen: {
-    heading: 'I love you ❤️',
+    line1: 'I think my heart has finally found its favorite password. ❤️',
+    line2: 'I love you ❤️',
     subtext:
-      'Every heartbeat, every quiet evening, every tomorrow—all of it is sweeter with you.',
-    replayLabel: 'Replay This Moment',
+      'Keep studying, keep shining, and never forget that my heart is always yours.',
+    replayLabel: 'Replay Experience',
   },
 };
