@@ -37,14 +37,15 @@ export default function App() {
     }
   }, []);
 
-  // Opening the surprise transitions cleanly without auto-starting music yet
+  // Start Track 1 (NiMkzSEooTE) when opening the surprise, until reaching the Yes phase
   const handleOpenSurprise = useCallback(() => {
+    musicRef.current?.playTrack('intro');
     goToStage('reveal');
   }, [goToStage]);
 
-  // Start the YouTube song right when she says Yes on "Kya tum meri banogi?"
+  // Switch cleanly to Track 2 (GLe1J4ZsVZA) right when she clicks Yes
   const handleStartMusicOnYes = useCallback(() => {
-    musicRef.current?.startAfterInteraction();
+    musicRef.current?.playTrack('yes');
   }, []);
 
   const handleCollectStar = useCallback((starId) => {

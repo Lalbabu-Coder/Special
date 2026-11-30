@@ -39,7 +39,6 @@ function loadYouTubeIframeAPI() {
       resolve(window.YT);
     };
 
-    // Timeout guard in case YouTube API is unreachable/offline
     window.setTimeout(() => {
       if (!window.YT || !window.YT.Player) {
         reject(new Error('YouTube IFrame API timed out'));
@@ -51,20 +50,26 @@ function loadYouTubeIframeAPI() {
 }
 
 /**
- * Optional YouTube IFrame background music controller.
- * - Never autoplays before user interaction.
- * - Tracks real YT.Player events so audio status is never falsely simulated.
+ * Dual-phase YouTube IFrame background music controller.
+ * - Pre-Yes phases (Intro -> Question): plays introVideoId (NiMkzSEooTE) after first click.
+ * - Post-Yes phases (Developer's Love -> Final): switches cleanly to yesVideoId (GLe1J4ZsVZA).
+ * - Never autoplays before user interaction and never simulates fake playback on error.
  */
 const MusicPlayer = forwardRef(function MusicPlayer({ darkTheme = false }, ref) {
-  const { youtubeVideoId, youtubeUrl } = VALENTINE_CONFIG.music;
+  const { introVideoId, introYoutubeUrl, yesVideoId, yesYoutubeUrl } =
+    VALENTINE_CONFIG.music;
+
   const mountRef = useRef(null);
   const playerRef = useRef(null);
   const playbackCheckTimerRef = useRef(null);
-  const pendingPlayRef = useRef(false);
+  const pendingTrackRef = useRef(null);
+  const currentVideoIdRef = useRef(introVideoId);
+  const userMutedRef = useRef(false);
 
   // 'idle' | 'starting' | 'playing' | 'muted' | 'blocked' | 'unavailable'
   const [status, setStatus] = useState('idle');
   const [isReady, setIsReady] = useState(false);
+  const [activePhase, setActivePhase] = useState('intro'); // 'intro' | 'yes'
 
   const clearPlaybackTimer = () => {
     if (playbackCheckTimerRef.current) {
@@ -72,6 +77,31 @@ const MusicPlayer = forwardRef(function MusicPlayer({ darkTheme = false }, ref) 
       playbackCheckTimerRef.current = null;
     }
   };
+
+  const applyTrackToPlayer = useCallback(
+    (player, videoId, shouldAutoPlay = true) => {
+      const isSameVideo = currentVideoIdRef.current === videoId;
+      currentVideoIdRef.current = videoId;
+
+      if (userMutedRef.current) {
+        player.mute();
+      } else {
+        player.unMute();
+        player.setVolume(45);
+      }
+
+      if (!isSameVideo) {
+        if (shouldAutoPlay) {
+          player.loadVideoById({ videoId, startSeconds: 0 });
+        } else {
+          player.cueVideoById({ videoId, startSeconds: 0 });
+        }
+      } else if (shouldAutoPlay) {
+        player.playVideo();
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     let active = true;
@@ -81,7 +111,7 @@ const MusicPlayer = forwardRef(function MusicPlayer({ darkTheme = false }, ref) 
         if (!active || !mountRef.current) return;
 
         playerRef.current = new YT.Player(mountRef.current, {
-          videoId: youtubeVideoId,
+          videoId: introVideoId,
           width: '1',
           height: '1',
           playerVars: {
@@ -89,10 +119,8 @@ const MusicPlayer = forwardRef(function MusicPlayer({ darkTheme = false }, ref) 
             controls: 0,
             disablekb: 1,
             fs: 0,
-            loop: 1,
             modestbranding: 1,
             playsinline: 1,
-            playlist: youtubeVideoId,
             rel: 0,
           },
           events: {
@@ -100,11 +128,13 @@ const MusicPlayer = forwardRef(function MusicPlayer({ darkTheme = false }, ref) 
               if (!active) return;
               setIsReady(true);
               event.target.setVolume(45);
-              if (pendingPlayRef.current) {
-                pendingPlayRef.current = false;
+
+              if (pendingTrackRef.current) {
+                const targetVideoId =
+                  pendingTrackRef.current === 'yes' ? yesVideoId : introVideoId;
+                pendingTrackRef.current = null;
                 try {
-                  event.target.unMute();
-                  event.target.playVideo();
+                  applyTrackToPlayer(event.target, targetVideoId, true);
                 } catch {
                   setStatus('blocked');
                 }
@@ -118,6 +148,14 @@ const MusicPlayer = forwardRef(function MusicPlayer({ darkTheme = false }, ref) 
               if (event.data === YTState.PLAYING) {
                 clearPlaybackTimer();
                 setStatus(event.target.isMuted() ? 'muted' : 'playing');
+              } else if (event.data === YTState.ENDED) {
+                // Loop current track seamlessly
+                try {
+                  event.target.seekTo(0, true);
+                  event.target.playVideo();
+                } catch {
+                  // Ignore loop error
+                }
               } else if (event.data === YTState.PAUSED) {
                 clearPlaybackTimer();
                 setStatus((prev) =>
@@ -147,53 +185,69 @@ const MusicPlayer = forwardRef(function MusicPlayer({ darkTheme = false }, ref) 
       }
       playerRef.current = null;
     };
-  }, [youtubeVideoId]);
+  }, [introVideoId, yesVideoId, applyTrackToPlayer]);
 
-  const startPlayback = useCallback(() => {
-    if (status === 'unavailable') return;
-    if (status === 'playing' || status === 'muted') return;
+  const playPhase = useCallback(
+    (phase = 'intro') => {
+      const targetVideoId = phase === 'yes' ? yesVideoId : introVideoId;
+      setActivePhase(phase);
 
-    setStatus('starting');
-    if (!isReady || !playerRef.current) {
-      pendingPlayRef.current = true;
-      return;
-    }
+      if (status === 'unavailable') return;
 
-    try {
-      playerRef.current.unMute();
-      playerRef.current.setVolume(45);
-      playerRef.current.playVideo();
+      // Avoid restarting if already playing this exact track
+      if (
+        (status === 'playing' || status === 'muted') &&
+        currentVideoIdRef.current === targetVideoId
+      ) {
+        return;
+      }
 
-      clearPlaybackTimer();
-      playbackCheckTimerRef.current = window.setTimeout(() => {
-        setStatus((prev) => (prev === 'starting' ? 'blocked' : prev));
-      }, 2200);
-    } catch {
-      setStatus('blocked');
-    }
-  }, [isReady, status]);
+      setStatus(userMutedRef.current ? 'muted' : 'starting');
+
+      if (!isReady || !playerRef.current) {
+        pendingTrackRef.current = phase;
+        return;
+      }
+
+      try {
+        applyTrackToPlayer(playerRef.current, targetVideoId, true);
+
+        clearPlaybackTimer();
+        playbackCheckTimerRef.current = window.setTimeout(() => {
+          setStatus((prev) => (prev === 'starting' ? 'blocked' : prev));
+        }, 2500);
+      } catch {
+        setStatus('blocked');
+      }
+    },
+    [introVideoId, yesVideoId, isReady, status, applyTrackToPlayer]
+  );
 
   const reset = useCallback(() => {
     clearPlaybackTimer();
-    pendingPlayRef.current = false;
+    pendingTrackRef.current = null;
+    userMutedRef.current = false;
+    setActivePhase('intro');
+
     try {
       if (playerRef.current && isReady) {
         playerRef.current.pauseVideo();
-        playerRef.current.seekTo(0, true);
+        currentVideoIdRef.current = introVideoId;
+        playerRef.current.cueVideoById({ videoId: introVideoId, startSeconds: 0 });
       }
     } catch {
-      // Ignore player reset error
+      // Ignore reset errors
     }
     setStatus((prev) => (prev === 'unavailable' ? 'unavailable' : 'idle'));
-  }, [isReady]);
+  }, [introVideoId, isReady]);
 
   useImperativeHandle(
     ref,
     () => ({
-      startAfterInteraction: startPlayback,
+      playTrack: playPhase,
       reset,
     }),
-    [startPlayback, reset]
+    [playPhase, reset]
   );
 
   const handleToggle = () => {
@@ -204,16 +258,19 @@ const MusicPlayer = forwardRef(function MusicPlayer({ darkTheme = false }, ref) 
       status === 'blocked' ||
       status === 'starting'
     ) {
-      startPlayback();
+      userMutedRef.current = false;
+      playPhase(activePhase);
       return;
     }
 
     if (!playerRef.current) return;
 
     if (status === 'playing') {
+      userMutedRef.current = true;
       playerRef.current.mute();
       setStatus('muted');
     } else if (status === 'muted') {
+      userMutedRef.current = false;
       playerRef.current.unMute();
       playerRef.current.setVolume(45);
       setStatus('playing');
@@ -223,6 +280,9 @@ const MusicPlayer = forwardRef(function MusicPlayer({ darkTheme = false }, ref) 
   const pillTheme = darkTheme
     ? 'border-white/25 bg-[#1a1038]/65 text-[#fff5fa] hover:bg-[#ec4899]/35'
     : 'border-[#e05777]/30 bg-white/80 text-[#7b1e3b] hover:bg-white shadow-sm';
+
+  const currentYoutubeUrl =
+    activePhase === 'yes' ? yesYoutubeUrl : introYoutubeUrl;
 
   return (
     <>
@@ -283,10 +343,9 @@ const MusicPlayer = forwardRef(function MusicPlayer({ darkTheme = false }, ref) 
           )}
         </motion.button>
 
-        {/* Honest fallback link if YouTube embedding is blocked/unavailable */}
         {(status === 'unavailable' || status === 'blocked') && (
           <a
-            href={youtubeUrl}
+            href={currentYoutubeUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open song on YouTube"

@@ -6,10 +6,14 @@ export const VALENTINE_CONFIG = {
   specialNumber: '12',
   luckyDate: '5 Nov',
 
-  // YouTube background song: https://youtu.be/GLe1J4ZsVZA?si=DZBfyoQVU8m5YrIx
+  // Dual-phase YouTube background music:
+  // 1) Intro -> Question phase: https://youtu.be/NiMkzSEooTE?si=MXtYkhiDXare2W_Y
+  // 2) After clicking Yes -> Final phase: https://youtu.be/GLe1J4ZsVZA?si=DZBfyoQVU8m5YrIx
   music: {
-    youtubeVideoId: 'GLe1J4ZsVZA',
-    youtubeUrl: 'https://youtu.be/GLe1J4ZsVZA?si=DZBfyoQVU8m5YrIx',
+    introVideoId: 'NiMkzSEooTE',
+    introYoutubeUrl: 'https://youtu.be/NiMkzSEooTE?si=MXtYkhiDXare2W_Y',
+    yesVideoId: 'GLe1J4ZsVZA',
+    yesYoutubeUrl: 'https://youtu.be/GLe1J4ZsVZA?si=DZBfyoQVU8m5YrIx',
   },
 
   intro: {
