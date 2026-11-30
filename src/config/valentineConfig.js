@@ -74,6 +74,9 @@ export const VALENTINE_CONFIG = {
     eyebrow: 'Dil se ek sawaal... 💓',
     question: 'Kya tum meri banogi? ❤️',
     subQuestion: 'Will you be mine, Vidushi? 💫',
+    teaseWaitMessage:
+      'Kya Yes ka button dhundh rahi ho? 😜 Okay wait, abhi send karta hoon... ✨',
+    yesArrivedNote: 'Lo, aa gaya tumhara Yes button! 🥰',
     yesPrimary: 'Yes, bilkul! ❤️',
     yesSecondary: 'Of course! 💖',
     noLabel: 'No 🙈',

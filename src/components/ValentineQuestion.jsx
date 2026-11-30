@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Heart, Sparkles } from 'lucide-react';
+import { Heart, Loader2, Sparkles } from 'lucide-react';
 import BloomingFlower from './BloomingFlower';
 import CelebrationBurst from './CelebrationBurst';
 import { VALENTINE_CONFIG } from '../config/valentineConfig';
 
 const DODGE_POSITIONS = [
-  { x: 66, y: -32 },
+  { x: 66, y: -30 },
   { x: -66, y: 24 },
-  { x: 54, y: 38 },
-  { x: -56, y: -36 },
+  { x: 54, y: 36 },
+  { x: -56, y: -32 },
   { x: 70, y: 10 },
   { x: -70, y: -10 },
 ];
@@ -19,6 +19,8 @@ export default function ValentineQuestion({ onAnswered, onStartMusic }) {
     eyebrow,
     question,
     subQuestion,
+    teaseWaitMessage,
+    yesArrivedNote,
     yesPrimary,
     yesSecondary,
     noLabel,
@@ -26,9 +28,29 @@ export default function ValentineQuestion({ onAnswered, onStartMusic }) {
     celebrationMessages,
   } = VALENTINE_CONFIG.valentineQuestion;
 
+  // 'onlyNo' (0-10s) -> 'teasing' (10-20s) -> 'yesReady' (20s+)
+  const [revealPhase, setRevealPhase] = useState('onlyNo');
   const [selectedChoice, setSelectedChoice] = useState(null);
   const [noAttempts, setNoAttempts] = useState(0);
   const [dodgeOffset, setDodgeOffset] = useState({ x: 0, y: 0 });
+
+  // Staged prank timers: 10s teasing message, then 10s later reveal Yes buttons
+  useEffect(() => {
+    if (selectedChoice) return;
+
+    const teaseTimer = window.setTimeout(() => {
+      setRevealPhase('teasing');
+    }, 10000);
+
+    const yesTimer = window.setTimeout(() => {
+      setRevealPhase('yesReady');
+    }, 20000);
+
+    return () => {
+      clearTimeout(teaseTimer);
+      clearTimeout(yesTimer);
+    };
+  }, [selectedChoice]);
 
   useEffect(() => {
     if (!selectedChoice) return;
@@ -40,14 +62,14 @@ export default function ValentineQuestion({ onAnswered, onStartMusic }) {
 
   const handleYesClick = (choice) => {
     if (selectedChoice) return;
-    // Start YouTube background music on the Yes interaction
     onStartMusic?.();
     setSelectedChoice(choice);
   };
 
   const handleDodgeNo = (e) => {
     if (e) e.preventDefault();
-    const nextIdx = (noAttempts + Math.floor(Math.random() * 3) + 1) % DODGE_POSITIONS.length;
+    const nextIdx =
+      (noAttempts + Math.floor(Math.random() * 3) + 1) % DODGE_POSITIONS.length;
     setDodgeOffset(DODGE_POSITIONS[nextIdx]);
     setNoAttempts((prev) => prev + 1);
   };
@@ -96,7 +118,7 @@ export default function ValentineQuestion({ onAnswered, onStartMusic }) {
           {question}
         </h2>
 
-        <p className="font-serif-editorial mb-7 text-lg text-[#6d283b] italic sm:text-xl">
+        <p className="font-serif-editorial mb-6 text-lg text-[#6d283b] italic sm:text-xl">
           {subQuestion}
         </p>
 
@@ -111,7 +133,7 @@ export default function ValentineQuestion({ onAnswered, onStartMusic }) {
               className="space-y-4"
             >
               {/* Cute Sad Emoji Banner when she tries to tap/hover No */}
-              <div className="min-h-[2.75rem]">
+              <div className="min-h-[2.5rem]">
                 <AnimatePresence mode="wait">
                   {activeSadReaction && (
                     <motion.div
@@ -120,7 +142,7 @@ export default function ValentineQuestion({ onAnswered, onStartMusic }) {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.25 }}
-                      className="inline-flex items-center gap-2 rounded-full border border-[#ec4899]/30 bg-white/80 px-4 py-1.5 text-sm font-medium text-[#9d174d] shadow-xs"
+                      className="inline-flex items-center gap-2 rounded-full border border-[#ec4899]/30 bg-white/85 px-4 py-1.5 text-sm font-medium text-[#9d174d] shadow-xs"
                     >
                       <motion.span
                         animate={{ rotate: [0, -12, 12, 0] }}
@@ -135,31 +157,65 @@ export default function ValentineQuestion({ onAnswered, onStartMusic }) {
                 </AnimatePresence>
               </div>
 
-              {/* Positive Yes Buttons */}
-              <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-                <motion.button
-                  type="button"
-                  onClick={() => handleYesClick('primary')}
-                  whileHover={{ scale: 1.04, y: -2 }}
-                  whileTap={{ scale: 0.96 }}
-                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ec4899] to-[#db2777] px-6 py-4 text-base font-medium text-white shadow-[0_12px_28px_-6px_rgba(219,39,119,0.5)] transition-shadow hover:shadow-[0_16px_34px_-6px_rgba(219,39,119,0.65)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#f472b6]/50"
-                >
-                  <span>{yesPrimary}</span>
-                </motion.button>
+              {/* Phase 2 (10s): Teasing message; Phase 3 (20s): Reveal Yes Buttons */}
+              <AnimatePresence mode="wait">
+                {revealPhase === 'teasing' && (
+                  <motion.div
+                    key="teasing-msg"
+                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.96 }}
+                    transition={{ duration: 0.45 }}
+                    className="rounded-2xl border border-[#ec4899]/30 bg-white/75 px-4 py-3.5 text-[#9d174d] shadow-inner"
+                  >
+                    <p className="font-serif-editorial text-lg font-medium sm:text-xl">
+                      {teaseWaitMessage}
+                    </p>
+                    <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#be185d]/75">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#ec4899]" />
+                      <span>Sending Yes button...</span>
+                    </div>
+                  </motion.div>
+                )}
 
-                <motion.button
-                  type="button"
-                  onClick={() => handleYesClick('secondary')}
-                  whileHover={{ scale: 1.04, y: -2 }}
-                  whileTap={{ scale: 0.96 }}
-                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#ec4899]/35 bg-white/85 px-6 py-4 text-base font-medium text-[#9d174d] shadow-[0_10px_24px_-8px_rgba(219,39,119,0.22)] transition-all hover:bg-white focus:outline-none focus-visible:ring-4 focus-visible:ring-[#f472b6]/50"
-                >
-                  <span>{yesSecondary}</span>
-                </motion.button>
-              </div>
+                {revealPhase === 'yesReady' && (
+                  <motion.div
+                    key="yes-buttons-revealed"
+                    initial={{ opacity: 0, y: 14, scale: 0.94 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.55, ease: 'backOut' }}
+                    className="space-y-3"
+                  >
+                    <p className="font-serif-editorial text-base font-medium text-[#be185d] italic">
+                      {yesArrivedNote}
+                    </p>
+                    <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+                      <motion.button
+                        type="button"
+                        onClick={() => handleYesClick('primary')}
+                        whileHover={{ scale: 1.04, y: -2 }}
+                        whileTap={{ scale: 0.96 }}
+                        className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ec4899] to-[#db2777] px-6 py-4 text-base font-medium text-white shadow-[0_12px_28px_-6px_rgba(219,39,119,0.5)] transition-shadow hover:shadow-[0_16px_34px_-6px_rgba(219,39,119,0.65)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#f472b6]/50"
+                      >
+                        <span>{yesPrimary}</span>
+                      </motion.button>
 
-              {/* Playful Dodging "No" Button (never actually submits No!) */}
-              <div className="relative flex min-h-[4.25rem] items-center justify-center pt-2">
+                      <motion.button
+                        type="button"
+                        onClick={() => handleYesClick('secondary')}
+                        whileHover={{ scale: 1.04, y: -2 }}
+                        whileTap={{ scale: 0.96 }}
+                        className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#ec4899]/35 bg-white/85 px-6 py-4 text-base font-medium text-[#9d174d] shadow-[0_10px_24px_-8px_rgba(219,39,119,0.22)] transition-all hover:bg-white focus:outline-none focus-visible:ring-4 focus-visible:ring-[#f472b6]/50"
+                      >
+                        <span>{yesSecondary}</span>
+                      </motion.button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Playful Dodging "No" Button (only button visible for first 10s!) */}
+              <div className="relative flex min-h-[4.5rem] items-center justify-center pt-2">
                 <motion.button
                   type="button"
                   onMouseEnter={handleDodgeNo}
@@ -175,7 +231,7 @@ export default function ValentineQuestion({ onAnswered, onStartMusic }) {
                     damping: 22,
                   }}
                   aria-label="No button (playfully dodges)"
-                  className="cursor-pointer rounded-full border border-[#ec4899]/25 bg-white/65 px-5 py-2 text-sm font-medium text-[#7b1e3b]/80 shadow-xs transition-colors hover:bg-white/90 focus:outline-none"
+                  className="cursor-pointer rounded-full border border-[#ec4899]/30 bg-white/80 px-6 py-2.5 text-sm font-medium text-[#7b1e3b] shadow-sm transition-colors hover:bg-white focus:outline-none"
                 >
                   {noLabel}
                 </motion.button>
