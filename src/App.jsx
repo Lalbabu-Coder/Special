@@ -1,119 +1,122 @@
-import React, { useCallback, useState } from 'react';
-import { AnimatePresence, MotionConfig } from 'framer-motion';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { Volume2, VolumeX } from 'lucide-react';
+import DreamyNightBackground from './components/DreamyNightBackground';
 import FloatingHearts from './components/FloatingHearts';
-import SparklesBackground from './components/SparklesBackground';
-import IntroScreen from './components/IntroScreen';
-import SurpriseReveal from './components/SurpriseReveal';
-import LoveLetter from './components/LoveLetter';
-import HiddenStarsGame from './components/HiddenStarsGame';
-import ValentineQuestion from './components/ValentineQuestion';
-import FinalScreen from './components/FinalScreen';
-
-const STAGES = ['intro', 'reveal', 'letter', 'stars', 'question', 'final'];
+import WalkingBoy from './components/WalkingBoy';
+import CelebrationBurst from './components/CelebrationBurst';
+import DeveloperStoryStage from './components/DeveloperStoryStage';
+import DeveloperFinalScreen from './components/DeveloperFinalScreen';
+import { romanticMusic } from './utils/romanticMusic';
 
 export default function App() {
-  const [stageIndex, setStageIndex] = useState(0);
-  const [isLetterOpened, setIsLetterOpened] = useState(false);
-  const [collectedStars, setCollectedStars] = useState([]);
+  const [started, setStarted] = useState(false);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [celebrating, setCelebrating] = useState(false);
+  const [showFinal, setShowFinal] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
 
-  const currentStage = STAGES[stageIndex];
-
-  const goToStage = useCallback((stageName) => {
-    const idx = STAGES.indexOf(stageName);
-    if (idx !== -1) {
-      setStageIndex(idx);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+  // Stop Web Audio cleanly if component unmounts
+  useEffect(() => {
+    return () => {
+      romanticMusic.stop();
+    };
   }, []);
 
-  const handleCollectStar = useCallback((starId) => {
-    setCollectedStars((prev) =>
-      prev.includes(starId) ? prev : [...prev, starId]
-    );
+  const handleToggleMusic = useCallback(() => {
+    const isNowPlaying = romanticMusic.toggle();
+    setMusicOn(isNowPlaying);
+  }, []);
+
+  const handleStart = useCallback(() => {
+    setStarted(true);
+    setStepIndex(0);
+  }, []);
+
+  const handleNextStep = useCallback(() => {
+    setStepIndex((prev) => prev + 1);
+  }, []);
+
+  const handleAccept = useCallback(() => {
+    setCelebrating(true);
+    // Let the heart explosion play and boy transition before showing final card
+    window.setTimeout(() => {
+      setShowFinal(true);
+    }, 1100);
   }, []);
 
   const handleReplay = useCallback(() => {
-    setIsLetterOpened(false);
-    setCollectedStars([]);
-    setStageIndex(0);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setCelebrating(false);
+    setShowFinal(false);
+    setStepIndex(0);
+    setStarted(false);
   }, []);
-
-  const heartIntensity =
-    currentStage === 'final'
-      ? 'romantic'
-      : currentStage === 'stars'
-      ? 'subtle'
-      : 'normal';
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-[100dvh] w-full overflow-x-hidden">
-        <SparklesBackground
-          variant={currentStage === 'stars' ? 'twilight' : 'blush'}
+        {/* Dreamy Night-to-Sunset Backdrop */}
+        <DreamyNightBackground romanticMode={celebrating || showFinal} />
+
+        {/* Ambient Floating Hearts */}
+        <FloatingHearts
+          intensity={showFinal || celebrating ? 'romantic' : 'normal'}
         />
-        <FloatingHearts intensity={heartIntensity} />
 
-        {/* Subtle chapter progress dots after opening screen */}
-        {stageIndex > 0 && (
-          <nav
-            aria-label="Story progress"
-            className="pointer-events-none fixed top-4 right-0 left-0 z-30 flex justify-center"
+        {/* Heart Explosion & Confetti Overlay */}
+        <CelebrationBurst active={celebrating} />
+
+        {/* Top Bar: Scene Name Badge & Optional Music Mute/Unmute Toggle */}
+        <header className="fixed top-4 right-4 left-4 z-40 flex items-center justify-between">
+          <div className="rounded-full border border-white/20 bg-[#1a1038]/55 px-3.5 py-1.5 text-xs font-medium tracking-wide text-[#ffd6e8] backdrop-blur-md">
+            A Developer&apos;s Love ❤️
+          </div>
+
+          <motion.button
+            type="button"
+            onClick={handleToggleMusic}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            aria-label={musicOn ? 'Mute background music' : 'Play background music'}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-[#1a1038]/60 px-3.5 py-1.5 text-xs font-medium text-[#fff5fa] backdrop-blur-md transition-colors hover:bg-[#ec4899]/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f472b6]"
           >
-            <div className="flex items-center gap-2 rounded-full border border-white/60 bg-white/55 px-3.5 py-1.5 backdrop-blur-md">
-              {STAGES.slice(1).map((stage, idx) => {
-                const active = idx + 1 === stageIndex;
-                const completed = idx + 1 < stageIndex;
-                return (
-                  <span
-                    key={stage}
-                    className={`block rounded-full transition-all duration-500 ${
-                      active
-                        ? 'h-2 w-5 bg-[#d6456b]'
-                        : completed
-                        ? 'h-2 w-2 bg-[#f2849e]'
-                        : 'h-1.5 w-1.5 bg-[#d6456b]/25'
-                    }`}
-                  />
-                );
-              })}
-            </div>
-          </nav>
-        )}
+            {musicOn ? (
+              <>
+                <Volume2 className="h-3.5 w-3.5 text-[#ff8fc0]" />
+                <span>Music On</span>
+              </>
+            ) : (
+              <>
+                <VolumeX className="h-3.5 w-3.5 text-white/70" />
+                <span>Music Off</span>
+              </>
+            )}
+          </motion.button>
+        </header>
 
-        <main className="relative z-10">
+        {/* Main Story Content */}
+        <main className="relative z-20">
           <AnimatePresence mode="wait">
-            {currentStage === 'intro' && (
-              <IntroScreen onOpen={() => goToStage('reveal')} />
-            )}
-
-            {currentStage === 'reveal' && (
-              <SurpriseReveal onContinue={() => goToStage('letter')} />
-            )}
-
-            {currentStage === 'letter' && (
-              <LoveLetter
-                isOpened={isLetterOpened}
-                onOpenEnvelope={() => setIsLetterOpened(true)}
-                onContinue={() => goToStage('stars')}
+            {!showFinal ? (
+              <DeveloperStoryStage
+                key="story-stage"
+                started={started}
+                stepIndex={stepIndex}
+                onStart={handleStart}
+                onNextStep={handleNextStep}
+                onAccept={handleAccept}
               />
+            ) : (
+              <DeveloperFinalScreen key="final-stage" onReplay={handleReplay} />
             )}
-
-            {currentStage === 'stars' && (
-              <HiddenStarsGame
-                collectedStars={collectedStars}
-                onCollectStar={handleCollectStar}
-                onAllStarsFound={() => goToStage('question')}
-              />
-            )}
-
-            {currentStage === 'question' && (
-              <ValentineQuestion onAnswered={() => goToStage('final')} />
-            )}
-
-            {currentStage === 'final' && <FinalScreen onReplay={handleReplay} />}
           </AnimatePresence>
         </main>
+
+        {/* Animated Walking Boy along the glowing path */}
+        <WalkingBoy
+          isWalking={!celebrating && !showFinal}
+          isCelebrated={celebrating || showFinal}
+        />
       </div>
     </MotionConfig>
   );

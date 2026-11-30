@@ -28,8 +28,8 @@
 
   body {
     font-family: var(--font-sans);
-    color: #4a1026;
-    background: linear-gradient(160deg, #ffeef4 0%, #ffdbe8 48%, #ffe8f0 100%);
+    color: #fff5fa;
+    background: linear-gradient(180deg, #100c29 0%, #3a1954 55%, #b84276 100%);
     min-height: 100dvh;
     overflow-x: hidden;
   }
@@ -41,6 +41,28 @@
 
 .font-serif-editorial {
   font-family: var(--font-serif);
+}
+
+/* Frosted twilight-pink glass card for crisp text readability over dreamy night sky */
+.glass-night {
+  background: linear-gradient(
+    145deg,
+    rgba(30, 17, 62, 0.62) 0%,
+    rgba(88, 28, 86, 0.52) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 194, 224, 0.28);
+  box-shadow:
+    0 24px 60px -16px rgba(10, 6, 28, 0.65),
+    0 0 36px -8px rgba(244, 114, 182, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.text-glow-pink {
+  text-shadow:
+    0 0 18px rgba(244, 114, 182, 0.55),
+    0 0 36px rgba(236, 72, 153, 0.35);
 }
 
 /* Luxury rosy-pink glassmorphism card */
