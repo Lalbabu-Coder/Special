@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme {
+  --font-script: "Great Vibes", cursive;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-blush-50: #fff2f6;
+  --color-blush-100: #ffe4ee;
+  --color-blush-200: #ffcadd;
+  --color-blush-300: #ffabc9;
+  --color-rose-400: #f9689a;
+  --color-rose-500: #e84a7f;
+  --color-rose-600: #cf2e66;
+  --color-crimson-700: #9d174d;
+  --color-wine-900: #4a1026;
+  --color-cream-50: #fff8fa;
+  --color-cream-100: #ffeef4;
+  --color-champagne-300: #f3d999;
+  --color-champagne-500: #d4af37;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: #4a1026;
+    background: linear-gradient(160deg, #ffeef4 0%, #ffdbe8 48%, #ffe8f0 100%);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+/* Luxury rosy-pink glassmorphism card */
+.glass-romantic {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 242, 247, 0.82) 0%,
+    rgba(255, 218, 232, 0.68) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 20px 50px -15px rgba(219, 39, 119, 0.22),
+    0 4px 16px -2px rgba(190, 24, 93, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* Soft blush-pink parchment card for the love letter */
+.letter-paper {
+  background:
+    radial-gradient(circle at 12% 15%, rgba(255, 182, 209, 0.36), transparent 48%),
+    radial-gradient(circle at 88% 85%, rgba(249, 168, 212, 0.24), transparent 48%),
+    linear-gradient(180deg, #fff8fb 0%, #ffedf4 100%);
+  border: 1px solid rgba(232, 74, 127, 0.26);
+  box-shadow:
+    0 24px 60px -16px rgba(190, 24, 93, 0.22),
+    0 4px 14px rgba(232, 74, 127, 0.1),
+    inset 0 0 28px rgba(255, 204, 222, 0.38);
+}
+
+@keyframes floatUpSlow {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--heart-opacity, 0.5);
+  }
+  50% {
+    transform: translate3d(var(--sway-x, 10px), -55vh, 0) scale(1) rotate(var(--rot-mid, 6deg));
+  }
+  88% {
+    opacity: var(--heart-opacity, 0.5);
+  }
+  100% {
+    transform: translate3d(calc(var(--sway-x, 10px) * -0.5), -118vh, 0) scale(0.92) rotate(var(--rot-end, -8deg));
+    opacity: 0;
+  }
+}
+
+@keyframes twinkleSoft {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 10px 28px -6px rgba(232, 74, 127, 0.48),
+      0 0 0 0 rgba(249, 104, 154, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 14px 36px -4px rgba(219, 39, 119, 0.62),
+      0 0 0 10px rgba(249, 104, 154, 0);
+  }
+}
+
+.animate-float-heart {
+  animation: floatUpSlow var(--duration, 14s) linear infinite;
+  will-change: transform, opacity;
+}
+
+.animate-twinkle {
+  animation: twinkleSoft var(--twinkle-duration, 3.6s) ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-shimmer-sweep {
+  animation: shimmerSweep 3.2s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-heart,
+  .animate-twinkle,
+  .animate-shimmer-sweep,
+  .animate-pulse-glow {
+    animation: none !important;
+  }
+}
